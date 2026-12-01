@@ -13,7 +13,8 @@
 :root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#6c7789;--line:#e5e9ef;--blue:#315b9a;--orange:#c87518;--red:#c43d3d;--green:#16845b;--shadow:0 5px 20px #172b4d0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#172b4d;color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
-.top{max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#cbd5e5;font-size:13px}
+.top{max-width:760px;margin:auto}.header-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:25px;margin:0}header p{margin:7px 0 0;color:#cbd5e5;font-size:13px}
+.header-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.header-actions button{padding:7px 9px;border-radius:10px;font-size:11px;white-space:nowrap;background:#e8edf5;color:#203451}.header-actions .header-delete{background:#fff0ef;color:#a33b32}
 main{max-width:760px;margin:18px auto;padding:0 14px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 button,.filelabel{border:0;border-radius:12px;padding:11px 14px;font-weight:650;font-size:14px;cursor:pointer;background:#e8edf5;color:#203451}
 .primary{background:var(--blue);color:white}.danger{background:#fff0ef;color:#a33b32}.small{padding:8px 10px;font-size:12px}
@@ -39,7 +40,14 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin:25px 0}
 <body>
 <header><div class="top">
   <button id="backBtn" class="back hidden">← Tutte le checklist</button>
-  <h1 id="pageTitle">Le mie checklist</h1>
+  <div class="header-title-row">
+    <h1 id="pageTitle">Le mie checklist</h1>
+    <div id="headerActions" class="header-actions hidden">
+      <button id="renameBtn">Modifica</button>
+      <button id="duplicateBtn">Duplica</button>
+      <button id="deleteListBtn" class="header-delete">Elimina checklist</button>
+    </div>
+  </div>
   <p id="pageSubtitle">Organizza ciò che devi preparare, comprare e mettere in valigia.</p>
 </div></header>
 <main>
@@ -53,14 +61,11 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin:25px 0}
   </section>
   <section id="detailView" class="hidden">
     <div class="card">
-      <div class="cardhead"><div><h2 id="detailName"></h2><div class="sub" id="detailDescription"></div></div><button class="small" id="renameBtn">Modifica</button></div>
       <div class="progress"><div class="bar" id="detailBar"></div></div>
       <div class="stats" id="detailStats"></div>
     </div>
     <div class="toolbar">
       <button id="addCategoryBtn" class="primary">＋ Categoria</button>
-      <button id="duplicateBtn">Duplica</button>
-      <button id="deleteListBtn" class="danger">Elimina checklist</button>
     </div>
     <div id="categories"></div>
     <footer>Le modifiche vengono salvate automaticamente su questo dispositivo.</footer>
@@ -76,12 +81,12 @@ function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function active(){return data.lists.find(x=>x.id===activeId)}
 function counts(list){let all=list.categories.flatMap(c=>c.items),total=all.length,packed=all.filter(i=>i.status==='packed').length,buy=all.filter(i=>i.status==='buy').length,have=all.filter(i=>i.status==='have').length;return {total,packed,buy,have,pct:total?Math.round(packed/total*100):0}}
-function showHome(){activeId=null;homeView.classList.remove('hidden');detailView.classList.add('hidden');backBtn.classList.add('hidden');pageTitle.textContent='Le mie checklist';pageSubtitle.textContent='Organizza ciò che devi preparare, comprare e mettere in valigia.';renderLists()}
+function showHome(){activeId=null;homeView.classList.remove('hidden');detailView.classList.add('hidden');backBtn.classList.add('hidden');headerActions.classList.add('hidden');pageTitle.textContent='Le mie checklist';pageSubtitle.textContent='Organizza ciò che devi preparare, comprare e mettere in valigia.';renderLists()}
 function renderLists(){if(!data.lists.length){lists.innerHTML='<div class="card empty"><div style="font-size:30px">🧳</div><b>Ancora nessuna checklist</b></div>';return}
 lists.innerHTML=data.lists.map(l=>{let c=counts(l);return `<article class="card"><div class="cardhead"><div style="flex:1;min-width:0"><h2>${esc(l.name)}</h2><div class="sub">${esc(l.description||'')}</div></div><button class="small primary" data-open="${l.id}">Apri</button></div><div class="progress"><div class="bar" style="width:${c.pct}%"></div></div><div class="stats"><span>${c.pct}% in valigia</span><span>${c.packed}/${c.total} pronti</span><span>${c.buy} da comprare</span></div></article>`}).join('');
 lists.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openList(b.dataset.open))}
-function openList(id){activeId=id;let l=active();homeView.classList.add('hidden');detailView.classList.remove('hidden');backBtn.classList.remove('hidden');pageTitle.textContent=l.name;pageSubtitle.textContent='Checklist';renderDetail()}
-function renderDetail(){let l=active();if(!l)return;detailName.textContent=l.name;detailDescription.textContent=l.description||'Nessuna descrizione';let c=counts(l);detailBar.style.width=c.pct+'%';detailStats.innerHTML=`<span>${c.pct}% completato</span><span>🟠 ${c.have} ce l'ho</span><span>🔴 ${c.buy} da comprare</span><span>🟢 ${c.packed} in valigia</span>`;categories.innerHTML=l.categories.map(cat=>`<div class="card category"><button class="cat-toggle" data-cat="${cat.id}"><h3>${esc(cat.name)} <span class="sub">(${cat.items.length})</span></h3><span>⌄</span></button><div class="items" id="items-${cat.id}">${cat.items.map(item=>`<div class="item"><div class="itemname"><input aria-label="Nome oggetto" value="${esc(item.name)}" data-item-name="${item.id}"></div><select class="state-${item.status}" data-status="${item.id}" aria-label="Stato"><option value="have" ${item.status==='have'?'selected':''}>🟠 Ce l'ho</option><option value="buy" ${item.status==='buy'?'selected':''}>🔴 Da comprare</option><option value="packed" ${item.status==='packed'?'selected':''}>🟢 In valigia</option></select><button class="small danger" data-remove-item="${item.id}" title="Elimina">×</button></div>`).join('')}<div class="addrow"><input type="text" placeholder="Aggiungi un oggetto..." id="new-${cat.id}"><button class="small primary" data-add-item="${cat.id}">Aggiungi</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="small" data-rename-cat="${cat.id}">Rinomina categoria</button><button class="small danger" data-delete-cat="${cat.id}">Elimina categoria</button></div></div></div>`).join('')||'<div class="card empty">Aggiungi la prima categoria.</div>';
+function openList(id){activeId=id;let l=active();homeView.classList.add('hidden');detailView.classList.remove('hidden');backBtn.classList.remove('hidden');headerActions.classList.remove('hidden');pageTitle.textContent=l.name;pageSubtitle.textContent='Checklist';renderDetail()}
+function renderDetail(){let l=active();if(!l)return;let c=counts(l);detailBar.style.width=c.pct+'%';detailStats.innerHTML=`<span>${c.pct}% completato</span><span>🟠 ${c.have} ce l'ho</span><span>🔴 ${c.buy} da comprare</span><span>🟢 ${c.packed} in valigia</span>`;categories.innerHTML=l.categories.map(cat=>`<div class="card category"><button class="cat-toggle" data-cat="${cat.id}"><h3>${esc(cat.name)} <span class="sub">(${cat.items.length})</span></h3><span>⌄</span></button><div class="items" id="items-${cat.id}">${cat.items.map(item=>`<div class="item"><div class="itemname"><input aria-label="Nome oggetto" value="${esc(item.name)}" data-item-name="${item.id}"></div><select class="state-${item.status}" data-status="${item.id}" aria-label="Stato"><option value="have" ${item.status==='have'?'selected':''}>🟠 Ce l'ho</option><option value="buy" ${item.status==='buy'?'selected':''}>🔴 Da comprare</option><option value="packed" ${item.status==='packed'?'selected':''}>🟢 In valigia</option></select><button class="small danger" data-remove-item="${item.id}" title="Elimina">×</button></div>`).join('')}<div class="addrow"><input type="text" placeholder="Aggiungi un oggetto..." id="new-${cat.id}"><button class="small primary" data-add-item="${cat.id}">Aggiungi</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="small" data-rename-cat="${cat.id}">Rinomina categoria</button><button class="small danger" data-delete-cat="${cat.id}">Elimina categoria</button></div></div></div>`).join('')||'<div class="card empty">Aggiungi la prima categoria.</div>';
 categories.querySelectorAll('[data-status]').forEach(s=>{const syncStateColor=()=>{s.classList.remove('state-have','state-buy','state-packed');s.classList.add('state-'+s.value)};syncStateColor();s.onchange=()=>{let i=findItem(s.dataset.status);if(i){i.status=s.value;save();renderDetail()}syncStateColor()}});
 categories.querySelectorAll('[data-item-name]').forEach(inp=>inp.onchange=()=>{let i=findItem(inp.dataset.itemName);if(i){i.name=inp.value.trim()||'Nuovo oggetto';save()}});
 categories.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{if(confirm('Eliminare questo oggetto?')){l.categories.forEach(c=>c.items=c.items.filter(i=>i.id!==b.dataset.removeItem));save();renderDetail()}});
@@ -102,7 +107,7 @@ deleteListBtn.onclick=()=>{if(confirm('Eliminare definitivamente questa checklis
 backBtn.onclick=showHome;
 exportBtn.onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='checklist-viaggi-backup.json';a.click();URL.revokeObjectURL(a.href)};
 importFile.onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=JSON.parse(await f.text());if(!parsed||!Array.isArray(parsed.lists))throw Error('Formato non valido');if(!confirm('Importare le checklist? Quelle già presenti verranno mantenute e le nuove verranno aggiunte.'))return;let incoming=parsed.lists.map(l=>({...l,id:uid()}));data.lists.push(...incoming);save();showHome();alert('Importazione completata.')}catch(err){alert('Impossibile importare il file JSON: '+err.message)}finally{e.target.value=''}};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=3').then(reg=>reg.update()).catch(()=>{}));
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=4').then(reg=>reg.update()).catch(()=>{}));
 showHome();
 </script>
 </body></html>
