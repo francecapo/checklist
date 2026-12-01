@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172b4d">
+<meta name="theme-color" content="#343d16">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Checklist">
@@ -107,7 +109,7 @@ deleteListBtn.onclick=()=>{if(confirm('Eliminare definitivamente questa checklis
 backBtn.onclick=showHome;
 exportBtn.onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='checklist-viaggi-backup.json';a.click();URL.revokeObjectURL(a.href)};
 importFile.onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=JSON.parse(await f.text());if(!parsed||!Array.isArray(parsed.lists))throw Error('Formato non valido');if(!confirm('Importare le checklist? Quelle già presenti verranno mantenute e le nuove verranno aggiunte.'))return;let incoming=parsed.lists.map(l=>({...l,id:uid()}));data.lists.push(...incoming);save();showHome();alert('Importazione completata.')}catch(err){alert('Impossibile importare il file JSON: '+err.message)}finally{e.target.value=''}};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=8').then(reg=>reg.update()).catch(()=>{}));
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=9').then(reg=>reg.update()).catch(()=>{}));
 showHome();
 </script>
 </body></html>
