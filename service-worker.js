@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-viaggi-v5';
+const CACHE_NAME = 'checklist-viaggi-v6';
 const APP_FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
