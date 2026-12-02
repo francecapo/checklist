@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-viaggi-v11';
+const CACHE_NAME = 'checklist-viaggi-v13';
 const APP_FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
