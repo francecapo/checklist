@@ -30,7 +30,7 @@ h3{font-size:15px;margin:0}.category{padding:0;overflow:hidden}.cat-toggle{width
 .items{padding:0 13px 12px}.item{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line)}
 .itemname{flex:1;min-width:0}.itemname textarea{display:block;width:100%;min-height:38px;max-height:240px;resize:none;overflow:hidden;border:0;background:transparent;color:var(--ink);font:inherit;line-height:1.4;padding:5px 2px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
 select{border:1px solid var(--line);border-radius:10px;padding:8px 7px;background:#fff;color:var(--ink);font-size:12px;max-width:145px}
-.item-delete{background:transparent!important;color:#111!important;border:1px solid #d5d9df!important;font-size:19px!important;font-weight:800!important;width:34px;height:34px;padding:0!important;display:flex;align-items:center;justify-content:center;flex:0 0 34px}.status-have{color:var(--orange)}.status-buy{color:var(--red)}.status-packed{color:var(--green)}
+.item-delete{background:transparent!important;color:#111!important;border:0!important;font-size:15px!important;font-weight:400!important;width:26px;height:26px;padding:0!important;display:flex;align-items:center;justify-content:center;flex:0 0 26px}.status-have{color:var(--orange)}.status-buy{color:var(--red)}.status-packed{color:var(--green)}
 select.state-have{color:#a95708!important;background:#fff0dc!important;border:2px solid #d98a32!important;font-weight:700}select.state-buy{color:#b42318!important;background:#feeceb!important;border:2px solid #d94841!important;font-weight:700}select.state-packed{color:#087443!important;background:#e5f6ec!important;border:2px solid #26945f!important;font-weight:700}select option{background:#fff;color:#172033;font-weight:600}
 input[type=text]{border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;width:100%;background:white}
 .addrow{display:flex;gap:8px;margin-top:10px}.addrow input{flex:1;min-width:0}
@@ -108,7 +108,7 @@ deleteListBtn.onclick=()=>{if(confirm('Eliminare definitivamente questa checklis
 backBtn.onclick=showHome;
 exportBtn.onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='checklist-viaggi-backup.json';a.click();URL.revokeObjectURL(a.href)};
 importFile.onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=JSON.parse(await f.text());if(!parsed||!Array.isArray(parsed.lists))throw Error('Formato non valido');if(!confirm('Importare le checklist? Quelle già presenti verranno mantenute e le nuove verranno aggiunte.'))return;let incoming=parsed.lists.map(l=>({...l,id:uid()}));data.lists.push(...incoming);save();showHome();alert('Importazione completata.')}catch(err){alert('Impossibile importare il file JSON: '+err.message)}finally{e.target.value=''}};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=14').then(reg=>reg.update()).catch(()=>{}));
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=16').then(reg=>reg.update()).catch(()=>{}));
 showHome();
 </script>
 </body></html>
