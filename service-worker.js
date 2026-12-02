@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-viaggi-v22';
+const CACHE_NAME = 'checklist-viaggi-v23';
 const APP_FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const INDEX_URL = new URL('index.html', self.registration.scope).href;
 
