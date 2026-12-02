@@ -28,10 +28,10 @@ button,.filelabel{border:0;border-radius:13px;padding:11px 14px;font-weight:650;
 .home-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 2px 18px}.home-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.45}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#7a8664;margin-bottom:5px}.home-actions{display:flex;align-items:center;gap:9px}.settings-btn{width:42px;height:42px;padding:0!important;border-radius:14px!important;background:#ffffff20!important;color:#fff!important;font-size:20px!important}.new-btn{padding:13px 16px!important;box-shadow:0 5px 12px #303d1d22}.list-card{transition:transform .15s ease}.list-card:active{transform:scale(.99)}.list-card .cardhead{align-items:center}.list-card h2{font-size:16px}.open-btn{padding:9px 13px!important;border-radius:11px!important}.settings-card{padding:19px}.settings-card h2{margin:0 0 6px;font-size:17px}.settings-card p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}.settings-actions{display:flex;gap:9px;flex-wrap:wrap}.settings-actions button,.settings-actions .filelabel{flex:1;text-align:center;min-width:130px}
 .hidden{display:none!important}.back{background:transparent;color:#dce6f4;padding:5px 0;margin-bottom:12px}
 h3{font-size:15px;margin:0}.category{padding:0;overflow:hidden}.cat-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:white;color:var(--ink);padding:15px;text-align:left}
-.items{padding:0 13px 12px}.item{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line)}
+.items{padding:0 13px 12px}.item{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line);position:relative;transition:background .12s,border-color .12s}.item.dragging{opacity:.42;background:#edf1e5}.item.drag-over{background:#edf3e6;border-radius:10px}.category.drop-target{outline:2px dashed #789653;outline-offset:2px}.drag-hint{font-size:11px;color:var(--muted);margin:0 0 8px 2px}
 .itemname{flex:1;min-width:0}.itemname textarea{display:block;width:100%;min-height:38px;max-height:240px;resize:none;overflow:hidden;border:0;background:transparent;color:var(--ink);font:inherit;line-height:1.4;padding:5px 2px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
 select{border:1px solid var(--line);border-radius:10px;padding:8px 7px;background:#fff;color:var(--ink);font-size:12px;max-width:145px}
-.item-move{background:#eef0e8!important;color:#46552a!important;border:0!important;font-size:11px!important;font-weight:650!important;padding:7px 8px!important;border-radius:9px!important;white-space:nowrap}.item-delete{background:transparent!important;color:#111!important;border:0!important;font-size:15px!important;font-weight:400!important;width:26px;height:26px;padding:0!important;display:flex;align-items:center;justify-content:center;flex:0 0 26px}.status-have{color:var(--orange)}.status-buy{color:var(--red)}.status-packed{color:var(--green)}
+.item-delete{background:transparent!important;color:#111!important;border:0!important;font-size:15px!important;font-weight:400!important;width:26px;height:26px;padding:0!important;display:flex;align-items:center;justify-content:center;flex:0 0 26px}.status-have{color:var(--orange)}.status-buy{color:var(--red)}.status-packed{color:var(--green)}
 select.state-have{color:#a95708!important;background:#fff0dc!important;border:2px solid #d98a32!important;font-weight:700}select.state-buy{color:#b42318!important;background:#feeceb!important;border:2px solid #d94841!important;font-weight:700}select.state-packed{color:#087443!important;background:#e5f6ec!important;border:2px solid #26945f!important;font-weight:700}select option{background:#fff;color:#172033;font-weight:600}
 input[type=text]{border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;width:100%;background:white}
 .addrow{display:flex;gap:8px;margin-top:10px}.addrow input{flex:1;min-width:0}
@@ -88,7 +88,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin:25px 0}
 <div id="modal" class="modal hidden"><div class="dialog"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="dialogactions"><button id="modalCancel">Annulla</button><button class="primary" id="modalSave">Salva</button></div></div></div>
 <script>
 const KEY='travelChecklistData_v1';
-let data=load(), activeId=null, modalAction=null;
+let data=load(), activeId=null, modalAction=null, pressTimer=null, dragState=null;
 function uid(){return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{version:1,lists:[]}}catch(e){return {version:1,lists:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
@@ -101,21 +101,80 @@ function renderLists(){if(!data.lists.length){lists.innerHTML='<div class="card 
 lists.innerHTML=data.lists.map(l=>{let c=counts(l);return `<article class="card list-card"><div class="cardhead"><div style="flex:1;min-width:0"><h2>${esc(l.name)}</h2><div class="sub">Avanzamento</div></div><button class="small primary open-btn" data-open="${l.id}">Apri&nbsp; →</button></div><div class="progress"><div class="bar" style="width:${c.pct}%"></div></div></article>`}).join('');
 lists.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openList(b.dataset.open))}
 function openList(id){activeId=id;let l=active();homeView.classList.add('hidden');detailView.classList.remove('hidden');backBtn.classList.remove('hidden');headerActions.classList.remove('hidden');settingsBtn.classList.add('hidden');pageTitle.textContent=l.name;pageSubtitle.textContent='';pageSubtitle.style.display='none';renderDetail()}
-function renderDetail(){let l=active();if(!l)return;let c=counts(l);detailStats.innerHTML=`<span>🔴 ${c.buy} da comprare</span><span>🟠 ${c.have} ce l'ho</span><span>🟢 ${c.packed} in valigia</span>`;categories.innerHTML=l.categories.map(cat=>`<div class="card category"><button class="cat-toggle" data-cat="${cat.id}"><h3>${esc(cat.name)} <span class="sub">(${cat.items.length})</span></h3><span>⌄</span></button><div class="items" id="items-${cat.id}">${cat.items.map(item=>`<div class="item"><div class="itemname"><textarea rows="1" aria-label="Nome oggetto" data-item-name="${item.id}">${esc(item.name)}</textarea></div><select class="state-${item.status}" data-status="${item.id}" aria-label="Stato"><option value="buy" ${item.status==='buy'?'selected':''}>Da comprare</option><option value="have" ${item.status==='have'?'selected':''}>Ce l'ho</option><option value="packed" ${item.status==='packed'?'selected':''}>In valigia</option></select><button class="item-move" data-move-item="${item.id}" data-source-cat="${cat.id}" title="Sposta in un'altra categoria">Sposta</button><button class="item-delete" data-remove-item="${item.id}" title="Elimina oggetto" aria-label="Elimina oggetto">×</button></div>`).join('')}<div class="addrow"><input type="text" placeholder="Aggiungi un oggetto..." id="new-${cat.id}"><button class="small primary" data-add-item="${cat.id}">Aggiungi</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="small" data-rename-cat="${cat.id}">Rinomina categoria</button><button class="small danger" data-delete-cat="${cat.id}">Elimina categoria</button></div></div></div>`).join('')||'<div class="card empty">Aggiungi la prima categoria.</div>';
+function renderDetail(){let l=active();if(!l)return;let c=counts(l);detailStats.innerHTML=`<span>🔴 ${c.buy} da comprare</span><span>🟠 ${c.have} ce l'ho</span><span>🟢 ${c.packed} in valigia</span>`;categories.innerHTML=l.categories.map(cat=>`<div class="card category"><button class="cat-toggle" data-cat="${cat.id}"><h3>${esc(cat.name)} <span class="sub">(${cat.items.length})</span></h3><span>⌄</span></button><div class="items" id="items-${cat.id}">${cat.items.map(item=>`<div class="item"><div class="itemname"><textarea rows="1" aria-label="Nome oggetto" data-item-name="${item.id}">${esc(item.name)}</textarea></div><select class="state-${item.status}" data-status="${item.id}" aria-label="Stato"><option value="buy" ${item.status==='buy'?'selected':''}>Da comprare</option><option value="have" ${item.status==='have'?'selected':''}>Ce l'ho</option><option value="packed" ${item.status==='packed'?'selected':''}>In valigia</option></select><button class="item-delete" data-remove-item="${item.id}" title="Elimina oggetto" aria-label="Elimina oggetto">×</button></div>`).join('')}<div class="addrow"><input type="text" placeholder="Aggiungi un oggetto..." id="new-${cat.id}"><button class="small primary" data-add-item="${cat.id}">Aggiungi</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="small" data-rename-cat="${cat.id}">Rinomina categoria</button><button class="small danger" data-delete-cat="${cat.id}">Elimina categoria</button></div></div></div>`).join('')||'<div class="card empty">Aggiungi la prima categoria.</div>';
+bindLongPressDrag();
 categories.querySelectorAll('[data-status]').forEach(s=>{const syncStateColor=()=>{s.classList.remove('state-have','state-buy','state-packed');s.classList.add('state-'+s.value)};syncStateColor();s.onchange=()=>{let i=findItem(s.dataset.status);if(i){i.status=s.value;save();renderDetail()}syncStateColor()}});
 categories.querySelectorAll('[data-item-name]').forEach(inp=>{const fit=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,240)+'px'};fit();inp.addEventListener('input',fit);inp.onchange=()=>{let i=findItem(inp.dataset.itemName);if(i){i.name=inp.value.trim()||'Nuovo oggetto';save();fit()}}});
 categories.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{if(confirm('Eliminare questo oggetto?')){l.categories.forEach(c=>c.items=c.items.filter(i=>i.id!==b.dataset.removeItem));save();renderDetail()}});
-categories.querySelectorAll('[data-move-item]').forEach(b=>b.onclick=()=>openMoveModal(b.dataset.moveItem,b.dataset.sourceCat));
 categories.querySelectorAll('[data-add-item]').forEach(b=>b.onclick=()=>addItem(b.dataset.addItem));
 categories.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{let el=document.getElementById('items-'+b.dataset.cat);el.classList.toggle('hidden')});
 categories.querySelectorAll('[data-delete-cat]').forEach(b=>b.onclick=()=>{if(confirm('Eliminare la categoria e tutti i suoi oggetti?')){l.categories=l.categories.filter(c=>c.id!==b.dataset.deleteCat);save();renderDetail()}});
 categories.querySelectorAll('[data-rename-cat]').forEach(b=>b.onclick=()=>{let cat=l.categories.find(c=>c.id===b.dataset.renameCat);openModal('Rinomina categoria','Nome categoria',cat.name,v=>{cat.name=v;save();renderDetail()})});
 }
+function bindLongPressDrag(){
+  categories.onpointerdown = e => {
+    const row=e.target.closest('.item');
+    if(!row || e.target.closest('button,select,input')) return;
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    clearTimeout(pressTimer);
+    const startX=e.clientX, startY=e.clientY;
+    const itemId=row.querySelector('[data-item-name]')?.dataset.itemName;
+    if(!itemId) return;
+    pressTimer=setTimeout(()=>{
+      dragState={itemId,sourceRow:row,pointerId:e.pointerId};
+      row.classList.add('dragging');
+      document.body.style.userSelect='none';
+      if(navigator.vibrate) navigator.vibrate(35);
+      categories.querySelectorAll('.category').forEach(c=>c.classList.add('drop-target'));
+    },520);
+    const cancelIfMoved=ev=>{
+      if(Math.hypot(ev.clientX-startX,ev.clientY-startY)>12 && !dragState){clearTimeout(pressTimer);pressTimer=null;}
+    };
+    document.addEventListener('pointermove',cancelIfMoved,{once:false});
+    const cleanup=()=>{document.removeEventListener('pointermove',cancelIfMoved);document.removeEventListener('pointerup',cleanup);document.removeEventListener('pointercancel',cleanup);clearTimeout(pressTimer);pressTimer=null;};
+    document.addEventListener('pointerup',cleanup,{once:true});
+    document.addEventListener('pointercancel',cleanup,{once:true});
+  };
+  document.onpointermove=e=>{
+    if(!dragState || e.pointerId!==dragState.pointerId) return;
+    const target=document.elementFromPoint(e.clientX,e.clientY);
+    categories.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    const row=target?.closest('.item');
+    const cat=target?.closest('.category');
+    if(row && row!==dragState.sourceRow) row.classList.add('drag-over');
+    else if(cat) cat.classList.add('drag-over');
+  };
+  document.onpointerup=e=>{
+    if(!dragState || e.pointerId!==dragState.pointerId) return;
+    const state=dragState; dragState=null;
+    const target=document.elementFromPoint(e.clientX,e.clientY);
+    const targetRow=target?.closest('.item');
+    const targetCat=target?.closest('.category');
+    const list=active();
+    let sourceCat=null, moving=null;
+    for(const c of list.categories){const idx=c.items.findIndex(i=>i.id===state.itemId);if(idx>=0){sourceCat=c;moving=c.items.splice(idx,1)[0];break;}}
+    if(moving){
+      let destCat=targetRow?list.categories.find(c=>c.items.some(i=>i.id===targetRow.querySelector('[data-item-name]')?.dataset.itemName)):null;
+      if(!destCat && targetCat){const id=targetCat.querySelector('[data-cat]')?.dataset.cat;destCat=list.categories.find(c=>c.id===id);}
+      if(!destCat) destCat=sourceCat;
+      if(targetRow && destCat){
+        const targetId=targetRow.querySelector('[data-item-name]')?.dataset.itemName;
+        let idx=destCat.items.findIndex(i=>i.id===targetId);
+        if(idx<0) idx=destCat.items.length;
+        else if(e.clientY>targetRow.getBoundingClientRect().top+targetRow.getBoundingClientRect().height/2) idx++;
+        destCat.items.splice(idx,0,moving);
+      } else if(destCat) destCat.items.push(moving);
+      else sourceCat.items.push(moving);
+      save();
+    }
+    document.body.style.userSelect='';
+    renderDetail();
+  };
+}
 function findItem(id){for(let c of active().categories){let i=c.items.find(x=>x.id===id);if(i)return i}return null}
 function addItem(catId){let inp=document.getElementById('new-'+catId),name=inp.value.trim();if(!name){inp.focus();return}let cat=active().categories.find(c=>c.id===catId);cat.items.push({id:uid(),name,status:'have'});save();renderDetail()}
-function openMoveModal(itemId,sourceCatId){let l=active(),destinations=l.categories.filter(c=>c.id!==sourceCatId);if(!destinations.length){alert('Crea prima un’altra categoria per poter spostare questo oggetto.');return}let item=findItem(itemId);if(!item)return;modalTitle.textContent='Sposta oggetto';modalBody.innerHTML=`<label for="modalSelect">Scegli la categoria di destinazione</label><select id="modalSelect" style="width:100%;margin-top:8px;padding:12px">${destinations.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>`;modal.classList.remove('hidden');modalAction=destinationId=>{let source=l.categories.find(c=>c.id===sourceCatId),destination=l.categories.find(c=>c.id===destinationId);if(!source||!destination)return;let index=source.items.findIndex(i=>i.id===itemId);if(index<0)return;let [moving]=source.items.splice(index,1);destination.items.push(moving);save();renderDetail()};modalSelect.focus()}
 function openModal(title,label,value,callback){modalTitle.textContent=title;modalBody.innerHTML=`<label>${esc(label)}</label><input id="modalInput" type="text" value="${esc(value||'')}" maxlength="100">`;modal.classList.remove('hidden');modalAction=callback;modalInput.focus()}
-modalCancel.onclick=()=>modal.classList.add('hidden');modalSave.onclick=()=>{let field=modalBody.querySelector('input,select');let v=field?.value?.trim();if(!v){field?.focus();return}modal.classList.add('hidden');modalAction?.(v)};
+modalCancel.onclick=()=>modal.classList.add('hidden');modalSave.onclick=()=>{let v=modalInput.value.trim();if(!v){modalInput.focus();return}modal.classList.add('hidden');modalAction?.(v)};
 newListBtn.onclick=()=>openModal('Nuova checklist','Nome checklist','',name=>{let l={id:uid(),name,description:'',categories:[]};data.lists.push(l);save();openList(l.id)});
 addCategoryBtn.onclick=()=>openModal('Nuova categoria','Nome categoria','',name=>{active().categories.push({id:uid(),name,items:[]});save();renderDetail()});
 renameBtn.onclick=()=>openModal('Modifica checklist','Nome checklist',active().name,name=>{active().name=name;save();openList(activeId)});
