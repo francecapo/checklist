@@ -12,19 +12,20 @@
 <link rel="manifest" href="manifest.json">
 <title>Le mie checklist</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#6c7789;--line:#e5e9ef;--blue:#315b9a;--orange:#c87518;--red:#c43d3d;--green:#16845b;--shadow:0 5px 20px #172b4d0c}
+:root{--bg:#f2f3ed;--card:#fff;--ink:#20251a;--muted:#73796a;--line:#e3e6dc;--blue:#48552a;--orange:#c87518;--red:#c43d3d;--green:#527b3d;--shadow:0 8px 24px #28301812}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:#172b4d;color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
-.top{max-width:760px;margin:auto}.header-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:25px;margin:0}header p{margin:7px 0 0;color:#cbd5e5;font-size:13px}
+header{background:linear-gradient(145deg,#283018,#46532a);color:white;padding:25px 18px 28px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #20281722}
+.top{max-width:760px;margin:auto}.header-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:27px;margin:0;letter-spacing:-.5px}header p{margin:7px 0 0;color:#cbd5e5;font-size:13px}
 .header-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.header-actions button{padding:7px 9px;border-radius:10px;font-size:11px;white-space:nowrap;background:#e8edf5;color:#203451}.header-actions .header-delete{background:#fff0ef;color:#a33b32}
-main{max-width:760px;margin:18px auto;padding:0 14px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-button,.filelabel{border:0;border-radius:12px;padding:11px 14px;font-weight:650;font-size:14px;cursor:pointer;background:#e8edf5;color:#203451}
-.primary{background:var(--blue);color:white}.danger{background:#fff0ef;color:#a33b32}.small{padding:8px 10px;font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0;box-shadow:var(--shadow)}
+main{max-width:760px;margin:22px auto;padding:0 14px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.filelabel{border:0;border-radius:13px;padding:11px 14px;font-weight:650;font-size:14px;cursor:pointer;background:#e9ecdf;color:#303a20}
+.primary{background:#46552a;color:white}.danger{background:#fff0ef;color:#a33b32}.small{padding:8px 10px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
 .cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.card h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:5px}
-.progress{height:7px;background:#e9edf2;border-radius:20px;overflow:hidden;margin-top:12px}.bar{height:100%;background:var(--green);width:0}
+.progress{height:7px;background:#e9ecdf;border-radius:20px;overflow:hidden;margin-top:13px}.bar{height:100%;background:#789653;width:0;border-radius:20px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
-.empty{text-align:center;padding:32px 14px;color:var(--muted)}
+.empty{text-align:center;padding:38px 16px;color:var(--muted)}
+.home-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 2px 18px}.home-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.45}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#7a8664;margin-bottom:5px}.home-actions{display:flex;align-items:center;gap:9px}.settings-btn{width:42px;height:42px;padding:0!important;border-radius:14px!important;background:#ffffff20!important;color:#fff!important;font-size:20px!important}.new-btn{padding:13px 16px!important;box-shadow:0 5px 12px #303d1d22}.list-card{transition:transform .15s ease}.list-card:active{transform:scale(.99)}.list-card .cardhead{align-items:center}.list-card h2{font-size:16px}.open-btn{padding:9px 13px!important;border-radius:11px!important}.settings-card{padding:19px}.settings-card h2{margin:0 0 6px;font-size:17px}.settings-card p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}.settings-actions{display:flex;gap:9px;flex-wrap:wrap}.settings-actions button,.settings-actions .filelabel{flex:1;text-align:center;min-width:130px}
 .hidden{display:none!important}.back{background:transparent;color:#dce6f4;padding:5px 0;margin-bottom:12px}
 h3{font-size:15px;margin:0}.category{padding:0;overflow:hidden}.cat-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:white;color:var(--ink);padding:15px;text-align:left}
 .items{padding:0 13px 12px}.item{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line)}
@@ -49,17 +50,29 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin:25px 0}
       <button id="duplicateBtn">Duplica</button>
       <button id="deleteListBtn" class="header-delete">Elimina checklist</button>
     </div>
+    <button id="settingsBtn" class="settings-btn" aria-label="Impostazioni" title="Impostazioni">⚙</button>
   </div>
   <p id="pageSubtitle">Organizza ciò che devi preparare, comprare e mettere in valigia.</p>
 </div></header>
 <main>
   <section id="homeView">
-    <div class="toolbar">
-      <button class="primary" id="newListBtn">＋ Nuova checklist</button>
-      <button id="exportBtn">Esporta JSON</button>
-      <label class="filelabel" for="importFile">Importa JSON</label><input id="importFile" type="file" accept=".json,application/json" class="hidden">
+    <div class="home-intro">
+      <div><div class="eyebrow">Organizzazione personale</div><p>Le tue liste, pronte quando servono.</p></div>
+      <button class="primary new-btn" id="newListBtn">＋ Crea checklist</button>
     </div>
     <div id="lists"></div>
+  </section>
+  <section id="settingsView" class="hidden">
+    <div class="toolbar"><button id="settingsBackBtn" class="back" style="color:#46552a">← Torna alle checklist</button></div>
+    <div class="card settings-card">
+      <div class="eyebrow">Dati e sicurezza</div>
+      <h2>Backup delle checklist</h2>
+      <p>Esporta una copia delle tue checklist per conservarla oppure importa un backup già salvato. I dati restano memorizzati su questo dispositivo.</p>
+      <div class="settings-actions">
+        <button id="exportBtn" class="primary">↓ Esporta backup</button>
+        <label class="filelabel" for="importFile">↑ Importa backup</label><input id="importFile" type="file" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
   </section>
   <section id="detailView" class="hidden">
     <div class="card">
@@ -82,9 +95,10 @@ function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function active(){return data.lists.find(x=>x.id===activeId)}
 function counts(list){let all=list.categories.flatMap(c=>c.items),total=all.length,packed=all.filter(i=>i.status==='packed').length,buy=all.filter(i=>i.status==='buy').length,have=all.filter(i=>i.status==='have').length;let ready=have+packed;return {total,packed,buy,have,ready,pct:total?Math.round(packed/total*100):0}}
-function showHome(){activeId=null;homeView.classList.remove('hidden');detailView.classList.add('hidden');backBtn.classList.add('hidden');headerActions.classList.add('hidden');pageTitle.textContent='Le mie checklist';pageSubtitle.textContent='Organizza ciò che devi preparare, comprare e mettere in valigia.';pageSubtitle.style.display='';renderLists()}
+function showHome(){activeId=null;homeView.classList.remove('hidden');settingsView.classList.add('hidden');detailView.classList.add('hidden');backBtn.classList.add('hidden');headerActions.classList.add('hidden');settingsBtn.classList.remove('hidden');pageTitle.textContent='Le mie checklist';pageSubtitle.textContent='';pageSubtitle.style.display='none';renderLists()}
+function showSettings(){homeView.classList.add('hidden');detailView.classList.add('hidden');settingsView.classList.remove('hidden');backBtn.classList.add('hidden');headerActions.classList.add('hidden');settingsBtn.classList.add('hidden');pageTitle.textContent='Impostazioni';pageSubtitle.style.display='none'}
 function renderLists(){if(!data.lists.length){lists.innerHTML='<div class="card empty"><div style="font-size:30px">🧳</div><b>Ancora nessuna checklist</b></div>';return}
-lists.innerHTML=data.lists.map(l=>{let c=counts(l);return `<article class="card"><div class="cardhead"><div style="flex:1;min-width:0"><h2>${esc(l.name)}</h2></div><button class="small primary" data-open="${l.id}">Apri</button></div><div class="progress"><div class="bar" style="width:${c.pct}%"></div></div></article>`}).join('');
+lists.innerHTML=data.lists.map(l=>{let c=counts(l);return `<article class="card list-card"><div class="cardhead"><div style="flex:1;min-width:0"><h2>${esc(l.name)}</h2><div class="sub">Avanzamento</div></div><button class="small primary open-btn" data-open="${l.id}">Apri&nbsp; →</button></div><div class="progress"><div class="bar" style="width:${c.pct}%"></div></div></article>`}).join('');
 lists.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openList(b.dataset.open))}
 function openList(id){activeId=id;let l=active();homeView.classList.add('hidden');detailView.classList.remove('hidden');backBtn.classList.remove('hidden');headerActions.classList.remove('hidden');pageTitle.textContent=l.name;pageSubtitle.textContent='';pageSubtitle.style.display='none';renderDetail()}
 function renderDetail(){let l=active();if(!l)return;let c=counts(l);detailStats.innerHTML=`<span>🔴 ${c.buy} da comprare</span><span>🟠 ${c.have} ce l'ho</span><span>🟢 ${c.packed} in valigia</span>`;categories.innerHTML=l.categories.map(cat=>`<div class="card category"><button class="cat-toggle" data-cat="${cat.id}"><h3>${esc(cat.name)} <span class="sub">(${cat.items.length})</span></h3><span>⌄</span></button><div class="items" id="items-${cat.id}">${cat.items.map(item=>`<div class="item"><div class="itemname"><textarea rows="1" aria-label="Nome oggetto" data-item-name="${item.id}">${esc(item.name)}</textarea></div><select class="state-${item.status}" data-status="${item.id}" aria-label="Stato"><option value="buy" ${item.status==='buy'?'selected':''}>Da comprare</option><option value="have" ${item.status==='have'?'selected':''}>Ce l'ho</option><option value="packed" ${item.status==='packed'?'selected':''}>In valigia</option></select><button class="item-delete" data-remove-item="${item.id}" title="Elimina oggetto" aria-label="Elimina oggetto">×</button></div>`).join('')}<div class="addrow"><input type="text" placeholder="Aggiungi un oggetto..." id="new-${cat.id}"><button class="small primary" data-add-item="${cat.id}">Aggiungi</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="small" data-rename-cat="${cat.id}">Rinomina categoria</button><button class="small danger" data-delete-cat="${cat.id}">Elimina categoria</button></div></div></div>`).join('')||'<div class="card empty">Aggiungi la prima categoria.</div>';
@@ -105,7 +119,7 @@ addCategoryBtn.onclick=()=>openModal('Nuova categoria','Nome categoria','',name=
 renameBtn.onclick=()=>openModal('Modifica checklist','Nome checklist',active().name,name=>{active().name=name;save();openList(activeId)});
 duplicateBtn.onclick=()=>{let copy=JSON.parse(JSON.stringify(active()));copy.id=uid();copy.name+=' (copia)';copy.categories.forEach(c=>{c.id=uid();c.items.forEach(i=>i.id=uid())});data.lists.push(copy);save();openList(copy.id)};
 deleteListBtn.onclick=()=>{if(confirm('Eliminare definitivamente questa checklist?')){data.lists=data.lists.filter(l=>l.id!==activeId);save();showHome()}};
-backBtn.onclick=showHome;
+backBtn.onclick=showHome;settingsBtn.onclick=showSettings;settingsBackBtn.onclick=showHome;
 exportBtn.onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='checklist-viaggi-backup.json';a.click();URL.revokeObjectURL(a.href)};
 importFile.onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=JSON.parse(await f.text());if(!parsed||!Array.isArray(parsed.lists))throw Error('Formato non valido');if(!confirm('Importare le checklist? Quelle già presenti verranno mantenute e le nuove verranno aggiunte.'))return;let incoming=parsed.lists.map(l=>({...l,id:uid()}));data.lists.push(...incoming);save();showHome();alert('Importazione completata.')}catch(err){alert('Impossibile importare il file JSON: '+err.message)}finally{e.target.value=''}};
 // Aggiorna la PWA anche quando iOS riprende l'app dalla schermata Home.
@@ -118,7 +132,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
   const checkForAppUpdate = async () => {
     try {
-      const reg = await navigator.serviceWorker.register('./service-worker.js?v=18', { updateViaCache: 'none' });
+      const reg = await navigator.serviceWorker.register('./service-worker.js?v=19', { updateViaCache: 'none' });
       await reg.update();
       if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
     } catch (e) { /* l'app resta utilizzabile anche offline */ }
